@@ -1,4 +1,5 @@
-import { BrowserWindow, Tray } from 'electron';
+import { BrowserWindow, screen, Tray } from 'electron';
+import type { Rectangle } from 'electron';
 import { activeWindow } from 'get-windows';
 import path from 'node:path';
 
@@ -9,6 +10,9 @@ class CameraWindow {
     private tray: Tray | null = null;
 
     private monitorIntervalId: NodeJS.Timeout | null = null;
+    private compactMode = false;
+    private normalBounds: Rectangle | null = null;
+    private normalAlwaysOnTop = false;
 
     constructor() {
         this.createWindow();
@@ -16,14 +20,21 @@ class CameraWindow {
 
     private createWindow(): void {
         this.window = new BrowserWindow({
-            icon: path.join(process.env.VITE_PUBLIC! as string, `./images/icons/CameraWindow.${ICON_SUFFIX}`),
+            icon: path.join(process.env.VITE_PUBLIC!, 'images/icons', `CameraWindow.${ICON_SUFFIX}`),
             webPreferences: {
                 preload: path.join(__dirname, 'preload.mjs'),
                 nodeIntegration: false,
                 contextIsolation: true,
             },
             autoHideMenuBar: true,
-            frame: false,
+            frame: process.platform === 'darwin',
+            ...(process.platform === 'darwin' ? {
+                titleBarStyle: 'hidden' as const,
+                trafficLightPosition: { x: 16, y: 16 },
+                fullscreenable: false,
+            } : {}),
+            title: 'Gesture Preview',
+            backgroundColor: '#111827',
             width: 850,
             height: 600,
             skipTaskbar: true,
@@ -33,10 +44,9 @@ class CameraWindow {
         if (VITE_DEV_SERVER_URL) {
             this.window.loadURL(`${VITE_DEV_SERVER_URL}#/camera`);
         } else {
-            this.window.loadFile(path.join(process.env.DIST!, 'index.html'))
+            this.window.loadFile(path.join(process.env.DIST!, 'index.html'), { hash: '/camera' });
         }
 
-        this.window.setAlwaysOnTop(true);
         this.createTray();
 
         this.window.on('ready-to-show', () => {
@@ -90,6 +100,48 @@ class CameraWindow {
 
     getWindow(): BrowserWindow | null {
         return this.window;
+    }
+
+    isCompactMode(): boolean {
+        return this.compactMode;
+    }
+
+    setCompactMode(compact: boolean): void {
+        const window = this.window;
+        if (!window || window.isDestroyed() || compact === this.compactMode) return;
+
+        if (compact) {
+            this.normalBounds = window.getBounds();
+            this.normalAlwaysOnTop = window.isAlwaysOnTop();
+            const { workArea } = screen.getDisplayMatching(this.normalBounds);
+            const width = Math.min(280, workArea.width);
+            const height = Math.min(200, workArea.height);
+            window.setBounds({
+                x: workArea.x + Math.max(0, workArea.width - width - 16),
+                y: workArea.y + Math.max(0, workArea.height - height - 16),
+                width,
+                height,
+            });
+            window.setAlwaysOnTop(true);
+        } else if (this.normalBounds) {
+            // Keep the restored window visible if a display was disconnected.
+            const { workArea } = screen.getDisplayMatching(this.normalBounds);
+            const width = Math.min(this.normalBounds.width, workArea.width);
+            const height = Math.min(this.normalBounds.height, workArea.height);
+            window.setBounds({
+                x: Math.max(workArea.x, Math.min(this.normalBounds.x, workArea.x + workArea.width - width)),
+                y: Math.max(workArea.y, Math.min(this.normalBounds.y, workArea.y + workArea.height - height)),
+                width,
+                height,
+            });
+            window.setAlwaysOnTop(this.normalAlwaysOnTop);
+        }
+
+        if (process.platform === 'darwin') {
+            window.setWindowButtonVisibility(!compact);
+        }
+        this.compactMode = compact;
+        window.webContents.send('cameraCompactModeChanged', compact);
     }
 
     getTray(): Tray | null {

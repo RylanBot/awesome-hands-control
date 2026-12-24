@@ -25,11 +25,18 @@ function withPrototype(obj: Record<string, any>) {
 /* -------------------------------------------------- */
 
 contextBridge.exposeInMainWorld('windowApi', {
+  platform: process.platform,
   close: (windowName: string) => ipcRenderer.send('close', windowName),
   openCamera: () => ipcRenderer.send('openCamera'),
   minimizeToTaskbar: (windowName: string) => ipcRenderer.send('minimizeToTaskbar', windowName),
   minimizeToCorner: () => ipcRenderer.send('minimizeToCorner'),
   resetCameraWindow: () => ipcRenderer.send('resetCameraWindow'),
+  getCameraCompactMode: () => ipcRenderer.invoke('getCameraCompactMode'),
+  onCameraCompactModeChange: (callback: (compact: boolean) => void) => {
+    const listener = (_: Electron.IpcRendererEvent, compact: boolean) => callback(compact);
+    ipcRenderer.on('cameraCompactModeChanged', listener);
+    return () => ipcRenderer.removeListener('cameraCompactModeChanged', listener);
+  },
   identifyWindow: (callback: (windowName: string) => void) => ipcRenderer.on('identifyWindow', (_, windowName) => { callback(windowName) }),
   openExternalLink: (url: string) => ipcRenderer.send('openExternalLink', url),
 });

@@ -49,7 +49,7 @@ const Sidebar: React.FC = () => {
     const handleCardClose = () => setShowCard(false);
 
     return (
-        <div className="w-30 fixed top-0 left-0 h-full bg-teal-500 flex flex-col items-center justify-between p-4">
+        <div className="sidebar w-30 fixed top-0 left-0 h-full bg-teal-500 flex flex-col items-center justify-between p-4">
             <img 
                 className="w-16"
                 src="./images/icons/AwesomeTitle.png" 

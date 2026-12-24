@@ -20,7 +20,15 @@ class MainWindow {
                 backgroundThrottling: false
             },
             autoHideMenuBar: true,
-            frame: false,
+            frame: process.platform === 'darwin',
+            ...(process.platform === 'darwin' ? {
+                titleBarStyle: 'hidden' as const,
+                // Center the 14px native buttons within the 28px title bar.
+                trafficLightPosition: { x: 16, y: 7 },
+                fullscreenable: false,
+            } : {}),
+            title: 'Awesome Hands',
+            backgroundColor: '#e5e7eb',
             width: 850,
             height: 600,
             resizable: false
@@ -29,8 +37,12 @@ class MainWindow {
         if (VITE_DEV_SERVER_URL) {
             this.window.loadURL(`${VITE_DEV_SERVER_URL}#/main`);
         } else {
-            this.window.loadFile(path.join(process.env.DIST!, 'index.html'))
+            this.window.loadFile(path.join(process.env.DIST!, 'index.html'), { hash: '/main' });
         }
+
+        this.window.on('closed', () => {
+            this.window = null;
+        });
 
         this.window.on('ready-to-show', () => {
             this.window?.webContents.send('identifyWindow', 'main');

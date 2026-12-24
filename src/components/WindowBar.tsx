@@ -1,76 +1,70 @@
-import { useState } from 'react';
-
-import { BarsArrowDownIcon, BarsArrowUpIcon, MinusIcon, XMarkIcon } from '@heroicons/react/24/solid';
+import { ArrowsPointingInIcon, ArrowsPointingOutIcon, MinusIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 export const MainWindowBar: React.FC = () => {
-    const windowName = 'main'
+    const isMac = window.windowApi.platform === 'darwin';
 
     return (
-        <div className="header-drag flex justify-end items-center px-4 py-1 fixed top-0 left-0 right-0 z-50">
-
-            {/* 最小化到任务栏 */}
-            <button
-                className="btn-no-drag mr-5"
-                onClick={() => window.windowApi.minimizeToTaskbar(windowName)}
-            >
-                <MinusIcon className='h-5 w-5 text-emerald-800' />
-            </button>
-
-            {/* 关闭窗口 */}
-            <button
-                className="btn-no-drag"
-                onClick={() => window.windowApi.close(windowName)}
-            >
-                <XMarkIcon className='h-5 w-5 text-emerald-800' />
-            </button>
-        </div>
+        <header className="window-bar window-bar--main">
+            {!isMac && (
+                <div className="flex items-center gap-1.5">
+                    <button
+                        type="button"
+                        className="window-bar__control"
+                        title="Minimize"
+                        onClick={() => window.windowApi.minimizeToTaskbar('main')}
+                    >
+                        <MinusIcon />
+                    </button>
+                    <button
+                        type="button"
+                        className="window-bar__control window-bar__control--close"
+                        title="Quit Awesome Hands"
+                        onClick={() => window.windowApi.close('main')}
+                    >
+                        <XMarkIcon />
+                    </button>
+                </div>
+            )}
+        </header>
     );
-}
+};
 
-export const CameraWindowBar: React.FC = () => {
-    const windowName = 'camera'
-
-    const [isInCorner, setIsInCorner] = useState<boolean>(false)
-
-    const handleButtonClick = () => {
-        if (isInCorner) {
-            window.windowApi.resetCameraWindow();
-            setIsInCorner(false);
-        } else {
-            window.windowApi.minimizeToCorner();
-            setIsInCorner(true);
-        }
-    };
+export const CameraWindowBar: React.FC<{ isCompact: boolean }> = ({ isCompact }) => {
+    const isMac = window.windowApi.platform === 'darwin';
+    const showClose = !isMac || isCompact;
 
     return (
-        <div className="bg-teal-500 header-drag flex justify-end items-center px-4 py-1 fixed top-0 left-0 right-0 z-50">
-
-            {/* 置顶移到角落 */}
-            <button
-                className="btn-no-drag mr-5"
-                onClick={handleButtonClick}
-            >
-                {isInCorner ? (
-                    <BarsArrowUpIcon className='h-5 w-5 text-white' />
-                ) : (
-                    <BarsArrowDownIcon className='h-5 w-5 text-white' />
+        <header className="window-bar window-bar--camera">
+            {showClose && isCompact && (
+                <button
+                    type="button"
+                    className="window-bar__control window-bar__control--close"
+                    title="Stop camera and close preview"
+                    onClick={() => window.windowApi.close('camera')}
+                >
+                    <XMarkIcon />
+                </button>
+            )}
+            <div className="ml-auto flex items-center gap-1.5">
+                <button
+                    type="button"
+                    className="window-bar__control"
+                    title={isCompact ? 'Restore full preview' : 'Enter floating preview'}
+                    onClick={() => isCompact ? window.windowApi.resetCameraWindow() : window.windowApi.minimizeToCorner()}
+                >
+                    {isCompact ? <ArrowsPointingOutIcon /> : <ArrowsPointingInIcon />}
+                </button>
+                {showClose && !isCompact && (
+                    <button
+                        type="button"
+                        className="window-bar__control window-bar__control--close"
+                        title="Stop camera and close preview"
+                        onClick={() => window.windowApi.close('camera')}
+                    >
+                        <XMarkIcon />
+                    </button>
                 )}
-            </button>
-
-            {/* <button
-                className="btn-no-drag mr-5"
-                onClick={() => window.windowApi.minimizeToTaskbar(windowName)}
-            >
-                <MinusIcon className='h-5 w-5 text-white' />
-            </button> */}
-
-            {/* 关闭窗口 */}
-            <button
-                className="btn-no-drag"
-                onClick={() => window.windowApi.close(windowName)}
-            >
-                <XMarkIcon className='h-5 w-5 text-white' />
-            </button>
-        </div>
+            </div>
+        </header>
     );
-}
+};

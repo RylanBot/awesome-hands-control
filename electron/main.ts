@@ -1,4 +1,4 @@
-import { app, ipcMain, screen, shell } from 'electron';
+import { app, ipcMain, shell } from 'electron';
 import log from 'electron-log/main';
 
 import { readFileSync } from 'node:fs';
@@ -30,6 +30,16 @@ app.whenReady().then(async () => {
   try {
     await loadInitialConfig();
     mainWindow = new MainWindow();
+    app.on('activate', () => {
+      const window = mainWindow?.getWindow();
+      if (!window || window.isDestroyed()) {
+        mainWindow = new MainWindow();
+      } else {
+        if (window.isMinimized()) window.restore();
+        window.show();
+        window.focus();
+      }
+    });
   } catch (error) {
     log.error("initialConfig", error);
   }
@@ -38,8 +48,6 @@ app.whenReady().then(async () => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
-    mainWindow?.getWindow()?.destroy();
-    cameraWindow?.getWindow()?.destroy();
   }
 });
 
@@ -48,14 +56,15 @@ app.on('window-all-closed', () => {
 // 关闭窗口
 ipcMain.on('close', (_, windowName) => {
   if (windowName === 'main') {
-    app.quit();
-    mainWindow?.getWindow()?.close();
-    cameraWindow?.getWindow()?.close();
+    if (process.platform === 'darwin') {
+      mainWindow?.getWindow()?.close();
+    } else {
+      app.quit();
+    }
   }
 
   if (windowName === 'camera') {
     cameraWindow?.getWindow()?.close();
-    cameraWindow?.getTray()?.destroy();
   }
 });
 
@@ -71,29 +80,17 @@ ipcMain.on('openCamera', () => {
   if (!cameraWindow?.getWindow()) {
     cameraWindow = new CameraWindow();
   } else {
-    cameraWindow?.getWindow()?.focus();
+    const window = cameraWindow.getWindow()!;
+    if (window.isMinimized()) window.restore();
+    window.show();
+    window.focus();
   }
 });
 
 // 最小化到角落
 ipcMain.on('minimizeToCorner', () => {
   try {
-    if (cameraWindow) {
-      const width = 280;
-      const height = 200;
-
-      // 获取鼠标当前的位置
-      const cursorPoint = screen.getCursorScreenPoint();
-      // 获取包含鼠标当前位置的显示器
-      const display = screen.getDisplayNearestPoint(cursorPoint);
-
-      // 把窗口缩小移到角落
-      const x = display.bounds.x + (display.bounds.width - width);
-      const y = display.bounds.y + (display.bounds.height - height);
-
-      cameraWindow?.getWindow()?.setBounds({ x: x, y: y, width: width, height: height });
-      cameraWindow?.getWindow()?.setAlwaysOnTop(true);
-    }
+    cameraWindow?.setCompactMode(true);
   } catch (error) {
     log.error('minimizeToCorner', error);
   }
@@ -102,25 +99,13 @@ ipcMain.on('minimizeToCorner', () => {
 // 恢复相机窗口的位置
 ipcMain.on('resetCameraWindow', () => {
   try {
-    if (cameraWindow) {
-      const width = 850;
-      const height = 600;
-
-      const cursorPoint = screen.getCursorScreenPoint();
-      const display = screen.getDisplayNearestPoint(cursorPoint);
-
-      // 把窗口恢复居中放大
-      // 直接调用内置 center() 方法时，多个显示器时，无法准确判断
-      const x = display.bounds.x + ((display.bounds.width - width) / 2);
-      const y = display.bounds.y + ((display.bounds.height - height) / 2);
-
-      cameraWindow?.getWindow()?.setBounds({ x: x, y: y, width: width, height: height });
-      cameraWindow?.getWindow()?.setAlwaysOnTop(false);
-    }
+    cameraWindow?.setCompactMode(false);
   } catch (error) {
     log.error('resetCameraWindow: ', error);
   }
 });
+
+ipcMain.handle('getCameraCompactMode', () => cameraWindow?.isCompactMode() ?? false);
 
 // 读取初始化配置
 ipcMain.handle('initialConfig', async () => {

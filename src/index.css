@@ -14,12 +14,8 @@ body::-webkit-scrollbar {
   height: 0;
 }
 
-.header-drag {
+.window-bar {
   -webkit-app-region: drag;
-}
-
-.btn-no-drag {
-  -webkit-app-region: no-drag;
 }
 
 img {
@@ -28,4 +24,229 @@ img {
 
 input {
   -webkit-user-select: auto;
+}
+
+/* Window chrome uses native macOS controls and custom controls elsewhere. */
+.window-bar--main {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 32px;
+  padding: 0 8px;
+}
+
+.window-bar__control {
+  -webkit-app-region: no-drag;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 28px;
+  border-radius: 7px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.window-bar__control svg {
+  width: 17px;
+  height: 17px;
+}
+
+.window-bar--main .window-bar__control {
+  color: #065f46;
+}
+
+.window-bar--main .window-bar__control:hover {
+  background: rgb(6 95 70 / 10%);
+}
+
+.window-bar--main .window-bar__control--close:hover {
+  color: white;
+  background: #dc2626;
+}
+
+.window-bar__control:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+.settings-page {
+  min-height: 100vh;
+  background: #e5e7eb;
+}
+
+.settings-page__back {
+  top: 44px;
+}
+
+.settings-page__title {
+  padding-top: 40px;
+}
+
+html[data-platform="darwin"] .window-bar--main {
+  height: 28px;
+  background: #e5e7eb;
+  border-bottom: 1px solid rgb(15 23 42 / 5%);
+}
+
+html[data-platform="darwin"] .sidebar {
+  top: 28px;
+  height: calc(100% - 28px);
+}
+
+html[data-platform="darwin"] .settings-page__back {
+  top: 40px;
+}
+
+html[data-platform="darwin"] .settings-page__title {
+  padding-top: 36px;
+}
+
+.camera-preview {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  color: #f8fafc;
+  background: #111827;
+}
+
+.window-bar--camera {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 48px;
+  padding: 0 12px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgb(17 24 39 / 78%);
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  backdrop-filter: blur(20px);
+}
+
+html[data-platform="darwin"] .camera-preview:not(.camera-preview--compact) .window-bar--camera {
+  padding-left: 92px;
+}
+
+.window-bar--camera .window-bar__control {
+  color: #f8fafc;
+}
+
+.window-bar--camera .window-bar__control:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+.window-bar--camera .window-bar__control--close:hover {
+  background: rgb(239 68 68 / 80%);
+}
+
+.camera-preview__gestures {
+  position: absolute;
+  inset: 60px 16px auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.camera-preview__gesture {
+  max-width: calc(50% - 4px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 8px;
+  background: rgb(17 24 39 / 65%);
+  backdrop-filter: blur(12px);
+  font-size: 12px;
+}
+
+.camera-preview__device-picker select option {
+  color: white;
+  background: #111827;
+}
+
+.camera-preview__loading {
+  position: absolute;
+  inset: 48px 0 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #cbd5e1;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.camera-preview__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgb(255 255 255 / 20%);
+  border-top-color: #2dd4bf;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.camera-preview--compact .window-bar--camera {
+  height: 40px;
+  padding: 0 6px;
+  border: 0;
+  background: linear-gradient(rgb(0 0 0 / 50%), transparent);
+  backdrop-filter: none;
+}
+
+.camera-preview--compact .window-bar__control {
+  width: 28px;
+  border-radius: 50%;
+  background: rgb(17 24 39 / 45%);
+  opacity: 0.7;
+}
+
+.camera-preview--compact:hover .window-bar__control,
+.camera-preview--compact:focus-within .window-bar__control {
+  opacity: 1;
+}
+
+.camera-preview--compact .window-bar__control:hover {
+  background: rgb(17 24 39 / 80%);
+}
+
+.camera-preview--compact .window-bar__control--close:hover {
+  background: #dc2626;
+}
+
+.camera-preview--compact .camera-preview__device-picker {
+  display: none;
+}
+
+.camera-preview--compact .camera-preview__gestures {
+  inset: auto 8px 8px;
+}
+
+.camera-preview--compact .camera-preview__gesture {
+  padding: 3px 6px;
+  font-size: 10px;
+}
+
+.camera-preview--compact .camera-preview__loading {
+  inset: 40px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window-bar__control {
+    transition: none;
+  }
+
+  .camera-preview__spinner {
+    animation: none;
+  }
 }

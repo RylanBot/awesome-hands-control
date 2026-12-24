@@ -1,6 +1,6 @@
 /// <reference types="vite-plugin-electron/electron-env" />
 
-import { AppConfig, Shortcut } from '../../types/config'
+import { AppConfig, Shortcut } from '../common/types/config'
 
 declare namespace NodeJS {
   interface ProcessEnv {
@@ -26,11 +26,14 @@ declare global {
 }
 
 interface WindowApi {
+  readonly platform: string;
   close: (windowName: string) => void;
   minimizeToTaskbar: (windowName: string) => void;
   openCamera: () => void;
   minimizeToCorner: () => void;
   resetCameraWindow: () => void
+  getCameraCompactMode: () => Promise<boolean>;
+  onCameraCompactModeChange: (callback: (compact: boolean) => void) => () => void;
   identifyWindow: (callback: (windowName: string) => void) => void;
   openExternalLink: (url: string) => void;
 }

@@ -39,17 +39,17 @@ const SettingPage: React.FC = () => {
 
     return (
         <>
-            <div className='bg-gray-200 min-h-screen'>
+            <div className="settings-page">
                 {/* 返回按钮 */}
                 <button
-                    className="fixed top-4 left-4 rounded-full w-9 h-9 p-1 bg-gray-100 hover:bg-gray-300 shadow-md"
+                    className="settings-page__back fixed top-4 left-4 rounded-full w-9 h-9 p-1 bg-gray-100 hover:bg-gray-300 shadow-md"
                     onClick={() => navigate(-1)}
                 >
                     <ArrowLeftIcon />
                 </button>
 
                 {/* 软件名 */}
-                <p className="text-3xl font-bold text-center text-teal-600 pt-5">
+                <p className="settings-page__title text-3xl font-bold text-center text-teal-600 pt-5">
                     {software}
                 </p>
 

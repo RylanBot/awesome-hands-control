@@ -5,6 +5,8 @@ import App from './App';
 import './index.css';
 import { store } from './stores/store';
 
+document.documentElement.dataset.platform = window.windowApi.platform;
+
 const root = ReactDOM.createRoot(document.getElementById('root')!);
 
 root.render(

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import clsx from "clsx";
 import { useDispatch } from "react-redux";
 import { createHashRouter, Outlet, RouterProvider } from "react-router-dom";
 
@@ -6,6 +7,7 @@ import { updateConfig } from "@/stores/configSlice";
 
 import { CameraWindowBar, MainWindowBar } from "@/components/WindowBar";
 import { Dashboard, EmptySlot, GestureRecognition, SettingPage } from "@/pages";
+import { useCameraCompactMode } from "@/hooks";
 
 const MainLayout = () => {
   return (
@@ -17,9 +19,11 @@ const MainLayout = () => {
 };
 
 const CameraLayout = () => {
+  const isCompact = useCameraCompactMode();
+
   return (
-    <div>
-      <CameraWindowBar />
+    <div className={clsx('camera-preview', { 'camera-preview--compact': isCompact })}>
+      <CameraWindowBar isCompact={isCompact} />
       <Outlet />
     </div>
   );

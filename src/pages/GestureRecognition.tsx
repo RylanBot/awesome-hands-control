@@ -6,10 +6,8 @@ import { FilesetResolver, GestureRecognizer, GestureRecognizerResult, Landmark }
 
 import type { AppConfig, Shortcut } from '@common/types/config';
 
-import useVideoFrames from "@/hooks/useVideoFrames";
+import { useVideoFrames } from "@/hooks";
 import { RootState } from '@/stores/redux';
-
-import { Loading } from '@/components';
 
 interface HandGestureData {
     handLandmarks: Landmark[];
@@ -219,7 +217,12 @@ const GestureRecognition: React.FC = () => {
 
     return (
         <>
-            {!isModelLoaded && <Loading />}
+            {!isModelLoaded && (
+                <div className="camera-preview__loading">
+                    <span className="camera-preview__spinner" />
+                    Loading recognition…
+                </div>
+            )}
 
             {/* 摄像机 */}
             <div className="relative flex justify-center items-center h-screen w-screen">
@@ -253,24 +256,24 @@ const GestureRecognition: React.FC = () => {
             </div>
 
             {/* 输出的识别手势标签 */}
-            <div className="absolute top-0 w-screen px-4 py-2 mt-8">
+            <div className="camera-preview__gestures">
                 {detectedGestures.left && (
-                    <div key="left" className="float-left bg-slate-500 text-white px-3 py-2 rounded-lg shadow-lg">
-                        {detectedGestures.left}
+                    <div key="left" className="camera-preview__gesture">
+                        {detectedGestures.left.replaceAll('_', ' ')}
                     </div>
                 )}
                 {detectedGestures.right && (
-                    <div key="right" className="float-right bg-slate-500 text-white px-3 py-2 rounded-lg shadow-lg">
-                        {detectedGestures.right}
+                    <div key="right" className="camera-preview__gesture ml-auto">
+                        {detectedGestures.right.replaceAll('_', ' ')}
                     </div>
                 )}
             </div>
 
             {/* 相机切换选项 */}
-            <div className="absolute bottom-0 w-screen px-4 py-2 mt-8 select-wrapper">
+            <div className="camera-preview__device-picker absolute bottom-0 w-screen px-4 py-4">
                 <form className="max-w-sm mx-auto">
                     <select
-                        className="text-center bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block w-full p-2.5"
+                        className="text-center bg-gray-900/75 border border-white/15 text-white text-sm rounded-xl focus:ring-teal-500 focus:border-teal-500 block w-full p-2.5 backdrop-blur-xl"
                         value={selectedCameraDevice?.deviceId}
                         onChange={handleCameraChange}
                     >
