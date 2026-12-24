@@ -1,4 +1,5 @@
 import { useState } from "react";
+import clsx from "clsx";
 import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 
@@ -37,9 +38,10 @@ const SettingCard: React.FC<SettingCardProp> = ({ shortcut }) => {
         <>
             <div className="flex flex-col p-6 pb-1 bg-white rounded-lg shadow-md w-[calc(50%-1rem)] relative">
                 <div
-                    className={`h-12 text-white text-center rounded-lg mb-2 font-bold flex flex-col justify-center items-center ${shortcut.removable ?
-                        "bg-teal-500" : "bg-green-500"
-                        }`}
+                    className={clsx(
+                        'h-12 text-white text-center rounded-lg mb-2 font-bold flex flex-col justify-center items-center',
+                        shortcut.removable ? 'bg-teal-500' : 'bg-green-500'
+                    )}
                 >
                     {!showDeleteConfirm ? (
                         <>

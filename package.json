@@ -17,6 +17,7 @@
     "@hurdlegroup/robotjs": "^0.12.3",
     "@mediapipe/tasks-vision": "0.10.12",
     "@reduxjs/toolkit": "^2.2.1",
+    "clsx": "^2.1.1",
     "electron-log": "^5.1.1",
     "electron-store": "^8.2.0",
     "get-windows": "^9.2.0",

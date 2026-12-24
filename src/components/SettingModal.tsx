@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+
+import clsx from 'clsx';
 
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/24/solid';
 
@@ -193,7 +195,10 @@ const SettingModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <div className="flex items-center space-x-2 relative">
                     {/* 快捷键输入 */}
                     <input
-                        className={`{flex-grow w-full border-2 border-gray-400 rounded-lg ${software === "Global" ? 'pl-12' : 'pl-4'} px-12 py-2 placeholder:font-normal placeholder:text-gray-400 text-teal-500 focus:ring-emerald-500 focus:ring-2 focus:border-transparent ml-2 mr-2 font-bold}`}
+                        className={clsx(
+                            'flex-grow w-full border-2 border-gray-400 rounded-lg px-12 py-2 placeholder:font-normal placeholder:text-gray-400 text-teal-500 focus:ring-emerald-500 focus:ring-2 focus:border-transparent ml-2 mr-2 font-bold',
+                            software === 'Global' ? 'pl-12' : 'pl-4'
+                        )}
                         type="text"
                         value={keyCombination}
                         readOnly
