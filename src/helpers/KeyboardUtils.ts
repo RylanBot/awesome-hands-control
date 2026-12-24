@@ -43,6 +43,6 @@ export async function normalizeKeyCode(keyCode: string) {
         if (KEYS_MAPPINGS.has(keyCode)) {
                 return KEYS_MAPPINGS.get(keyCode) as string;
         } else {
-                return keyCode.toLowerCase();
+                return keyCode.replace(/^(?:Key([A-Z])|Digit([0-9]))$/, "$1$2").toLowerCase();
         }
 }
