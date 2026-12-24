@@ -28,6 +28,9 @@ let cameraWindow: CameraWindow | null = null;
 
 app.whenReady().then(async () => {
   try {
+    if (process.platform === 'darwin' && !app.isPackaged) {
+      app.dock?.setIcon(path.join(process.env.VITE_PUBLIC!, 'images/icons/MainWindow.png'));
+    }
     await loadInitialConfig();
     mainWindow = new MainWindow();
     app.on('activate', () => {

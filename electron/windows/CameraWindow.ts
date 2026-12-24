@@ -1,4 +1,4 @@
-import { BrowserWindow, screen, Tray } from 'electron';
+import { BrowserWindow, nativeImage, screen, Tray } from 'electron';
 import type { Rectangle } from 'electron';
 import { activeWindow } from 'get-windows';
 import path from 'node:path';
@@ -67,8 +67,16 @@ class CameraWindow {
     }
 
     private createTray(): void {
-        const trayIcon = path.join(process.env.VITE_PUBLIC! as string, `./images/icons/CameraTray.png`);
-        this.tray = new Tray(trayIcon);
+        const isMac = process.platform === 'darwin';
+        const trayIcon = path.join(process.env.VITE_PUBLIC!, 'images/icons',
+            isMac ? 'CameraTrayMac.png' : 'CameraTray.png');
+        // Keep one source file; display a 44px bitmap at 22pt on macOS.
+        const image = isMac
+            ? nativeImage.createFromBuffer(
+                nativeImage.createFromPath(trayIcon).resize({ width: 44, height: 44 }).toPNG(),
+                { scaleFactor: 2 })
+            : trayIcon;
+        this.tray = new Tray(image);
         this.tray.setToolTip('Awesome Hands');
     }
 
